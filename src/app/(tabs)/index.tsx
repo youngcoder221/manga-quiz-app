@@ -1,4 +1,5 @@
 import { BentoCard } from "@/components/ui/BentoCard";
+import { getLevelInfo, usePlayerStore } from "@/features/player/store/usePlayerStore";
 import { useRouter } from "expo-router";
 import { Flame, Image as ImageIcon, Music, Sparkles, Swords, Zap } from "lucide-react-native";
 import { ScrollView, Text, View } from "react-native";
@@ -6,6 +7,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function PlayHomeScreen() {
   const router = useRouter();
+  const dailyStreak = usePlayerStore((s) => s.dailyStreak);
+  const xp = usePlayerStore((s) => s.xp);
+  const username = usePlayerStore((s) => s.username);
+  const { level, title } = getLevelInfo(xp);
 
   return (
     <SafeAreaView className="flex-1 bg-slate-950" edges={["top"]}>
@@ -21,14 +26,19 @@ export default function PlayHomeScreen() {
               Manga Quiz App
             </Text>
             <Text className="mt-1 text-2xl font-extrabold text-white">
-              Prêt pour le défi ?
+              Salut, {username}
+            </Text>
+            <Text className="mt-0.5 text-xs font-medium text-slate-400">
+              Niveau {level} • {title}
             </Text>
           </View>
 
           {/* Badge Streak */}
           <View className="flex-row items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-2">
             <Flame size={18} color="#f59e0b" />
-            <Text className="text-sm font-bold text-amber-400">0 j</Text>
+            <Text className="text-sm font-bold text-amber-400">
+              {dailyStreak} j
+            </Text>
           </View>
         </View>
 

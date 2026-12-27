@@ -1,4 +1,8 @@
 import type { AnimeMedia } from "@/features/anime/types/anime.schema";
+import {
+  type CategoryStats,
+  usePlayerStore,
+} from "@/features/player/store/usePlayerStore";
 import { triggerErrorHaptic, triggerSuccessHaptic } from "@/lib/haptics";
 import { useCallback, useEffect, useState } from "react";
 import { generateClassicQuiz } from "../services/quizGenerator.service";
@@ -9,7 +13,18 @@ const TOTAL_QUESTIONS = 10;
 
 export type QuizStatus = "playing" | "answered" | "finished";
 
+function createEmptyBreakdown(): CategoryStats {
+  return {
+    studio: { correct: 0, total: 0 },
+    year: { correct: 0, total: 0 },
+    character: { correct: 0, total: 0 },
+    cover: { correct: 0, total: 0 },
+  };
+}
+
 export function useQuizSession(animes: AnimeMedia[] | undefined) {
+  const recordQuizResult = usePlayerStore((s) => s.recordQuizResult);
+
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -19,15 +34,18 @@ export function useQuizSession(animes: AnimeMedia[] | undefined) {
   const [bestStreak, setBestStreak] = useState(0);
   const [timeLeft, setTimeLeft] = useState(QUESTION_DURATION_SECONDS);
   const [status, setStatus] = useState<QuizStatus>("playing");
+  const [categoryBreakdown, setCategoryBreakdown] = useState<CategoryStats>(
+    createEmptyBreakdown
+  );
 
-  // Initialise la partie dès que les données AniList arrivent
+  const currentQuestion = questions[currentIndex] ?? null;
+
   useEffect(() => {
     if (animes && animes.length > 0 && questions.length === 0) {
       setQuestions(generateClassicQuiz(animes, TOTAL_QUESTIONS));
     }
   }, [animes, questions.length]);
 
-  // Décompte du chronomètre
   useEffect(() => {
     if (status !== "playing" || questions.length === 0 || timeLeft <= 0) return;
 
@@ -38,27 +56,45 @@ export function useQuizSession(animes: AnimeMedia[] | undefined) {
     return () => clearTimeout(timer);
   }, [status, questions.length, timeLeft]);
 
-  // Gestion du temps écoulé
   useEffect(() => {
-    if (status === "playing" && questions.length > 0 && timeLeft === 0) {
+    if (
+      status === "playing" &&
+      questions.length > 0 &&
+      timeLeft === 0 &&
+      currentQuestion
+    ) {
       setStatus("answered");
       setStreak(0);
+      setCategoryBreakdown((prev) => ({
+        ...prev,
+        [currentQuestion.category]: {
+          ...prev[currentQuestion.category],
+          total: prev[currentQuestion.category].total + 1,
+        },
+      }));
       triggerErrorHaptic();
     }
-  }, [status, questions.length, timeLeft]);
-
-  const currentQuestion = questions[currentIndex] ?? null;
+  }, [status, questions.length, timeLeft, currentQuestion]);
 
   const selectAnswer = useCallback(
     (option: string) => {
       if (status !== "playing" || !currentQuestion) return;
 
+      const isCorrect = option === currentQuestion.correctAnswer;
       setSelectedOption(option);
       setStatus("answered");
 
-      if (option === currentQuestion.correctAnswer) {
+      setCategoryBreakdown((prev) => ({
+        ...prev,
+        [currentQuestion.category]: {
+          correct:
+            prev[currentQuestion.category].correct + (isCorrect ? 1 : 0),
+          total: prev[currentQuestion.category].total + 1,
+        },
+      }));
+
+      if (isCorrect) {
         const nextStreak = streak + 1;
-        // Bonus de rapidité + bonus de combo
         const earnedPoints = 100 + timeLeft * 10 + streak * 25;
 
         setScore((prev) => prev + earnedPoints);
@@ -76,14 +112,30 @@ export function useQuizSession(animes: AnimeMedia[] | undefined) {
 
   const nextQuestion = useCallback(() => {
     if (currentIndex + 1 >= questions.length) {
+      recordQuizResult({
+        score,
+        correctCount,
+        totalQuestions: questions.length,
+        bestStreak,
+        categoryBreakdown,
+      });
       setStatus("finished");
       return;
     }
+
     setCurrentIndex((prev) => prev + 1);
     setSelectedOption(null);
     setTimeLeft(QUESTION_DURATION_SECONDS);
     setStatus("playing");
-  }, [currentIndex, questions.length]);
+  }, [
+    currentIndex,
+    questions.length,
+    recordQuizResult,
+    score,
+    correctCount,
+    bestStreak,
+    categoryBreakdown,
+  ]);
 
   const restartQuiz = useCallback(() => {
     if (!animes || animes.length === 0) return;
@@ -95,6 +147,7 @@ export function useQuizSession(animes: AnimeMedia[] | undefined) {
     setStreak(0);
     setBestStreak(0);
     setTimeLeft(QUESTION_DURATION_SECONDS);
+    setCategoryBreakdown(createEmptyBreakdown());
     setStatus("playing");
   }, [animes]);
 
