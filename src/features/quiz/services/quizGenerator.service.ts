@@ -109,3 +109,35 @@ export function generateClassicQuiz(
 
   return questions;
 }
+
+export function generateZoomQuiz(
+  animes: AnimeMedia[],
+  questionCount = 10
+): QuizQuestion[] {
+  const shuffledAnimes = shuffleArray(animes);
+  const allTitles = animes.map((a) => getAnimeDisplayTitle(a));
+  const questions: QuizQuestion[] = [];
+
+  for (const anime of shuffledAnimes) {
+    if (questions.length >= questionCount) break;
+
+    const imageUrl = anime.coverImage.extraLarge ?? anime.coverImage.large;
+    if (!imageUrl) continue;
+
+    const title = getAnimeDisplayTitle(anime);
+    const options = buildOptions(title, allTitles);
+    if (!options) continue;
+
+    questions.push({
+      id: `zoom-${anime.id}`,
+      category: "cover",
+      prompt: "Quel anime se cache derrière cette image zoomée ?",
+      imageUrl,
+      options,
+      correctAnswer: title,
+      animeTitle: title,
+    });
+  }
+
+  return questions;
+}

@@ -5,13 +5,17 @@ import {
 } from "@/features/player/store/usePlayerStore";
 import { triggerErrorHaptic, triggerSuccessHaptic } from "@/lib/haptics";
 import { useCallback, useEffect, useState } from "react";
-import { generateClassicQuiz } from "../services/quizGenerator.service";
+import {
+  generateClassicQuiz,
+  generateZoomQuiz,
+} from "../services/quizGenerator.service";
 import type { QuizQuestion } from "../types/quiz.types";
 
 export const QUESTION_DURATION_SECONDS = 15;
 const TOTAL_QUESTIONS = 10;
 
 export type QuizStatus = "playing" | "answered" | "finished";
+export type QuizMode = "classic" | "zoom";
 
 function createEmptyBreakdown(): CategoryStats {
   return {
@@ -22,7 +26,10 @@ function createEmptyBreakdown(): CategoryStats {
   };
 }
 
-export function useQuizSession(animes: AnimeMedia[] | undefined) {
+export function useQuizSession(
+  animes: AnimeMedia[] | undefined,
+  mode: QuizMode = "classic"
+) {
   const recordQuizResult = usePlayerStore((s) => s.recordQuizResult);
 
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
@@ -42,9 +49,13 @@ export function useQuizSession(animes: AnimeMedia[] | undefined) {
 
   useEffect(() => {
     if (animes && animes.length > 0 && questions.length === 0) {
-      setQuestions(generateClassicQuiz(animes, TOTAL_QUESTIONS));
+      const generated =
+        mode === "zoom"
+          ? generateZoomQuiz(animes, TOTAL_QUESTIONS)
+          : generateClassicQuiz(animes, TOTAL_QUESTIONS);
+      setQuestions(generated);
     }
-  }, [animes, questions.length]);
+  }, [animes, questions.length, mode]);
 
   useEffect(() => {
     if (status !== "playing" || questions.length === 0 || timeLeft <= 0) return;
@@ -139,7 +150,11 @@ export function useQuizSession(animes: AnimeMedia[] | undefined) {
 
   const restartQuiz = useCallback(() => {
     if (!animes || animes.length === 0) return;
-    setQuestions(generateClassicQuiz(animes, TOTAL_QUESTIONS));
+    const generated =
+      mode === "zoom"
+        ? generateZoomQuiz(animes, TOTAL_QUESTIONS)
+        : generateClassicQuiz(animes, TOTAL_QUESTIONS);
+    setQuestions(generated);
     setCurrentIndex(0);
     setSelectedOption(null);
     setScore(0);
@@ -149,7 +164,7 @@ export function useQuizSession(animes: AnimeMedia[] | undefined) {
     setTimeLeft(QUESTION_DURATION_SECONDS);
     setCategoryBreakdown(createEmptyBreakdown());
     setStatus("playing");
-  }, [animes]);
+  }, [animes, mode]);
 
   return {
     questions,
