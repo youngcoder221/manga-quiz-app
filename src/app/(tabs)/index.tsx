@@ -1,9 +1,12 @@
 import { BentoCard } from "@/components/ui/BentoCard";
+import { useRouter } from "expo-router";
 import { Flame, Image as ImageIcon, Music, Sparkles, Swords, Zap } from "lucide-react-native";
 import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function PlayHomeScreen() {
+  const router = useRouter();
+
   return (
     <SafeAreaView className="flex-1 bg-slate-950" edges={["top"]}>
       <ScrollView
@@ -63,7 +66,7 @@ export default function PlayHomeScreen() {
 
         <View className="flex-row flex-wrap gap-3">
           <BentoCard
-            onPress={() => console.log("Quiz Classique")}
+            onPress={() => router.push("/quiz/classic")}
             className="min-w-[47%] flex-1"
           >
             <View className="h-10 w-10 items-center justify-center rounded-2xl bg-indigo-500/20">
