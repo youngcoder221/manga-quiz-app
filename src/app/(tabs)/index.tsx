@@ -91,7 +91,7 @@ export default function PlayHomeScreen() {
           </BentoCard>
 
           <BentoCard
-            onPress={() => console.log("Pixel Challenge")}
+            onPress={() => router.push("/quiz/zoom")}
             className="min-w-[47%] flex-1"
           >
             <View className="h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500/20">

@@ -129,12 +129,12 @@ export default function ClassicQuizScreen() {
         </View>
 
         {/* Chronomètre */}
-        <View className="mt-5">
+        <View className="mt-3">
           <TimerBar timeLeft={timeLeft} />
         </View>
 
         {/* Carte Question */}
-        <View className="mt-5 items-center rounded-3xl border border-slate-800 bg-slate-900 p-5">
+        <View className="mt-3 items-center rounded-3xl border border-slate-800 bg-slate-900 p-4">
           <View className="rounded-full bg-indigo-500/15 px-3 py-1">
             <Text className="text-xs font-bold uppercase tracking-wider text-indigo-400">
               {CATEGORY_LABELS[currentQuestion.category]}
@@ -144,18 +144,18 @@ export default function ClassicQuizScreen() {
           {currentQuestion.imageUrl && (
             <Image
               source={{ uri: currentQuestion.imageUrl }}
-              className="mt-4 h-48 w-36 rounded-2xl bg-slate-800"
+              className="mt-3 h-36 w-28 rounded-2xl bg-slate-800"
               resizeMode="cover"
             />
           )}
 
-          <Text className="mt-4 text-center text-lg font-bold leading-6 text-white">
+          <Text className="mt-3 text-center text-base font-bold leading-6 text-white">
             {currentQuestion.prompt}
           </Text>
         </View>
 
         {/* Propositions */}
-        <View className="mt-5 gap-3">
+        <View className="mt-3 gap-2.5">
           {currentQuestion.options.map((option) => {
             const isCorrect = option === currentQuestion.correctAnswer;
             const isSelected = option === selectedOption;
@@ -182,28 +182,30 @@ export default function ClassicQuizScreen() {
                 key={option}
                 disabled={status !== "playing"}
                 onPress={() => selectAnswer(option)}
-                className={`flex-row items-center justify-between rounded-2xl border px-4 py-4 ${containerClass}`}
+                className={`flex-row items-center justify-between rounded-2xl border px-4 py-3 ${containerClass}`}
               >
-                <Text className={`flex-1 pr-3 text-base font-semibold ${textClass}`}>
+                <Text className={`flex-1 pr-3 text-sm font-semibold ${textClass}`}>
                   {option}
                 </Text>
 
                 {status === "answered" && isCorrect && (
-                  <CheckCircle2 size={20} color="#34d399" />
+                  <CheckCircle2 size={18} color="#34d399" />
                 )}
                 {status === "answered" && isSelected && !isCorrect && (
-                  <XCircle size={20} color="#fb7185" />
+                  <XCircle size={18} color="#fb7185" />
                 )}
               </Pressable>
             );
           })}
         </View>
+      </ScrollView>
 
-        {/* Bouton Question suivante */}
-        {status === "answered" && (
+      {/* Bouton fixe en bas : toujours visible sans scroller */}
+      {status === "answered" && (
+        <View className="w-full max-w-2xl self-center border-t border-slate-800/80 bg-slate-950 px-5 pb-3 pt-3">
           <Pressable
             onPress={nextQuestion}
-            className="mt-6 flex-row items-center justify-center gap-2 rounded-2xl bg-rose-500 py-4 active:opacity-90"
+            className="flex-row items-center justify-center gap-2 rounded-2xl bg-rose-500 py-3.5 active:opacity-90"
           >
             <Text className="text-base font-bold text-white">
               {currentIndex + 1 >= totalQuestions
@@ -212,8 +214,8 @@ export default function ClassicQuizScreen() {
             </Text>
             <ArrowRight size={18} color="#ffffff" />
           </Pressable>
-        )}
-      </ScrollView>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
