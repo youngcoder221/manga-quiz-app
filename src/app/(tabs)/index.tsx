@@ -1,5 +1,9 @@
 import { BentoCard } from "@/components/ui/BentoCard";
-import { getLevelInfo, usePlayerStore } from "@/features/player/store/usePlayerStore";
+import {
+  getLevelInfo,
+  getLocalDateKey,
+  usePlayerStore,
+} from "@/features/player/store/usePlayerStore";
 import { useRouter } from "expo-router";
 import { Flame, Music, Sparkles, Swords, Users, Zap } from "lucide-react-native";
 import { ScrollView, Text, View } from "react-native";
@@ -10,6 +14,10 @@ export default function PlayHomeScreen() {
   const dailyStreak = usePlayerStore((s) => s.dailyStreak);
   const xp = usePlayerStore((s) => s.xp);
   const username = usePlayerStore((s) => s.username);
+  const todayKey = getLocalDateKey();
+  const todayDailyRecord = usePlayerStore(
+    (s) => s.dailyChallengeHistory[todayKey]
+  );
   const { level, title } = getLevelInfo(xp);
 
   return (
@@ -44,14 +52,35 @@ export default function PlayHomeScreen() {
 
         {/* Carte Hero : Défi Quotidien */}
         <BentoCard
-          onPress={() => console.log("Lancer le Défi Quotidien")}
+          onPress={() => router.push("/quiz/daily")}
           className="mt-6 border-rose-500/40 bg-rose-950/30"
         >
           <View className="flex-row items-center justify-between">
-            <View className="rounded-full bg-rose-500/20 px-3 py-1">
-              <Text className="text-xs font-bold text-rose-400">
-                DÉFI DU JOUR
-              </Text>
+            <View className="flex-row items-center gap-2">
+              <View className="rounded-full bg-rose-500/20 px-3 py-1">
+                <Text className="text-xs font-bold text-rose-400">
+                  DÉFI DU JOUR
+                </Text>
+              </View>
+              {todayDailyRecord && (
+                <View
+                  className={`rounded-full px-3 py-1 ${
+                    todayDailyRecord.won
+                      ? "bg-emerald-500/20"
+                      : "bg-slate-700/60"
+                  }`}
+                >
+                  <Text
+                    className={`text-xs font-bold ${
+                      todayDailyRecord.won
+                        ? "text-emerald-400"
+                        : "text-slate-300"
+                    }`}
+                  >
+                    {todayDailyRecord.won ? "RÉUSSI" : "TERMINÉ"}
+                  </Text>
+                </View>
+              )}
             </View>
             <Sparkles size={20} color="#fb7185" />
           </View>
@@ -60,12 +89,15 @@ export default function PlayHomeScreen() {
             Devine le personnage mystère
           </Text>
           <Text className="mt-1.5 text-sm leading-5 text-slate-300">
-            1 personnage par jour, 5 indices progressifs. Sauras-tu trouver sans
-            te tromper ?
+            {todayDailyRecord
+              ? `Personnage du jour : ${todayDailyRecord.characterName} (${todayDailyRecord.animeTitle}).`
+              : "1 personnage par jour, 5 essais et indices progressifs. Sauras-tu le trouver ?"}
           </Text>
 
           <View className="mt-5 self-start rounded-xl bg-rose-500 px-4 py-2.5">
-            <Text className="text-sm font-bold text-white">Jouer maintenant</Text>
+            <Text className="text-sm font-bold text-white">
+              {todayDailyRecord ? "Voir mon résultat" : "Jouer maintenant"}
+            </Text>
           </View>
         </BentoCard>
 

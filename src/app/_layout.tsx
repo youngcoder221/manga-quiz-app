@@ -12,6 +12,7 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="quiz/classic" />
         <Stack.Screen name="quiz/character" />
+        <Stack.Screen name="quiz/daily" />
       </Stack>
     </QueryClientProvider>
   );
