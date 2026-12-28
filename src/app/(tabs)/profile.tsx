@@ -1,4 +1,5 @@
 import { BentoCard } from "@/components/ui/BentoCard";
+import { CloudAuthCard } from "@/features/auth/components/CloudAuthCard";
 import {
   XP_PER_LEVEL,
   getLevelInfo,
@@ -65,6 +66,9 @@ export default function ProfileScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Text className="text-2xl font-extrabold text-white">Mon Profil</Text>
+
+        {/* Synchronisation Cloud Supabase */}
+        <CloudAuthCard />
 
         {/* Carte Identité & Niveau XP */}
         <BentoCard className="mt-4 border-indigo-500/30 bg-indigo-950/20">
