@@ -16,6 +16,14 @@ export type QuizResultPayload = {
   categoryBreakdown: CategoryStats;
 };
 
+export type DailyChallengeRecord = {
+  won: boolean;
+  attempts: number;
+  characterName: string;
+  animeTitle: string;
+  gainedXp: number;
+};
+
 type PlayerState = {
   username: string;
   xp: number;
@@ -27,8 +35,14 @@ type PlayerState = {
   dailyStreak: number;
   lastPlayedDate: string | null;
   categoryStats: CategoryStats;
+  dailyChallengeHistory: Record<string, DailyChallengeRecord>;
   setUsername: (name: string) => void;
   recordQuizResult: (result: QuizResultPayload) => void;
+  recordDailyChallengeResult: (
+    dateKey: string,
+    record: Omit<DailyChallengeRecord, "gainedXp">
+  ) => void;
+  clearDailyChallengeForDate: (dateKey: string) => void;
   resetStats: () => void;
 };
 
@@ -41,7 +55,7 @@ const INITIAL_CATEGORY_STATS: CategoryStats = {
   cover: { correct: 0, total: 0 },
 };
 
-function getLocalDateKey(date = new Date()): string {
+export function getLocalDateKey(date = new Date()): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
@@ -75,6 +89,7 @@ export const usePlayerStore = create<PlayerState>()(
       dailyStreak: 0,
       lastPlayedDate: null,
       categoryStats: INITIAL_CATEGORY_STATS,
+      dailyChallengeHistory: {},
 
       setUsername: (name) => {
         const trimmed = name.trim();
@@ -152,6 +167,46 @@ export const usePlayerStore = create<PlayerState>()(
         });
       },
 
+      recordDailyChallengeResult: (dateKey, record) => {
+        const state = get();
+        if (state.dailyChallengeHistory[dateKey]) return;
+
+        const gainedXp = record.won
+          ? Math.max(100, 350 - (record.attempts - 1) * 50)
+          : record.attempts > 0
+            ? 25
+            : 0;
+
+        const yesterdayDate = new Date();
+        yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+        const yesterday = getLocalDateKey(yesterdayDate);
+
+        let nextDailyStreak = state.dailyStreak;
+        if (state.lastPlayedDate === dateKey) {
+          nextDailyStreak = Math.max(1, state.dailyStreak);
+        } else if (state.lastPlayedDate === yesterday) {
+          nextDailyStreak = state.dailyStreak + 1;
+        } else {
+          nextDailyStreak = 1;
+        }
+
+        set({
+          xp: state.xp + gainedXp,
+          dailyStreak: nextDailyStreak,
+          lastPlayedDate: dateKey,
+          dailyChallengeHistory: {
+            ...state.dailyChallengeHistory,
+            [dateKey]: { ...record, gainedXp },
+          },
+        });
+      },
+
+      clearDailyChallengeForDate: (dateKey) =>
+        set((state) => {
+          const { [dateKey]: _, ...rest } = state.dailyChallengeHistory;
+          return { dailyChallengeHistory: rest };
+        }),
+
       resetStats: () =>
         set({
           xp: 0,
@@ -163,6 +218,7 @@ export const usePlayerStore = create<PlayerState>()(
           dailyStreak: 0,
           lastPlayedDate: null,
           categoryStats: INITIAL_CATEGORY_STATS,
+          dailyChallengeHistory: {},
         }),
     }),
     {
