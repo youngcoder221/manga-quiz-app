@@ -110,32 +110,47 @@ export function generateClassicQuiz(
   return questions;
 }
 
-export function generateZoomQuiz(
+export function generateCharacterQuiz(
   animes: AnimeMedia[],
   questionCount = 10
 ): QuizQuestion[] {
-  const shuffledAnimes = shuffleArray(animes);
-  const allTitles = animes.map((a) => getAnimeDisplayTitle(a));
+  const characterEntries = animes.flatMap((anime) => {
+    const animeTitle = getAnimeDisplayTitle(anime);
+    return anime.characters.nodes
+      .filter(
+        (char) =>
+          Boolean(char.image?.large) &&
+          !char.image?.large?.includes("default.jpg")
+      )
+      .map((char) => ({
+        name: char.name.full,
+        imageUrl: char.image!.large!,
+        animeTitle,
+        animeId: anime.id,
+      }));
+  });
+
+  const allNames = characterEntries.map((c) => c.name);
+  const shuffled = shuffleArray(characterEntries);
+  const usedNames = new Set<string>();
   const questions: QuizQuestion[] = [];
 
-  for (const anime of shuffledAnimes) {
+  for (const entry of shuffled) {
     if (questions.length >= questionCount) break;
+    if (usedNames.has(entry.name)) continue;
 
-    const imageUrl = anime.coverImage.extraLarge ?? anime.coverImage.large;
-    if (!imageUrl) continue;
-
-    const title = getAnimeDisplayTitle(anime);
-    const options = buildOptions(title, allTitles);
+    const options = buildOptions(entry.name, allNames);
     if (!options) continue;
 
+    usedNames.add(entry.name);
     questions.push({
-      id: `zoom-${anime.id}`,
-      category: "cover",
-      prompt: "Quel anime se cache derrière cette image zoomée ?",
-      imageUrl,
+      id: `char-${entry.animeId}-${entry.name}`,
+      category: "character",
+      prompt: "Qui est ce personnage ?",
+      imageUrl: entry.imageUrl,
       options,
-      correctAnswer: title,
-      animeTitle: title,
+      correctAnswer: entry.name,
+      animeTitle: entry.animeTitle,
     });
   }
 

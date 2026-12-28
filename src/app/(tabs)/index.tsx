@@ -1,7 +1,7 @@
 import { BentoCard } from "@/components/ui/BentoCard";
 import { getLevelInfo, usePlayerStore } from "@/features/player/store/usePlayerStore";
 import { useRouter } from "expo-router";
-import { Flame, Image as ImageIcon, Music, Sparkles, Swords, Zap } from "lucide-react-native";
+import { Flame, Music, Sparkles, Swords, Users, Zap } from "lucide-react-native";
 import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -91,17 +91,17 @@ export default function PlayHomeScreen() {
           </BentoCard>
 
           <BentoCard
-            onPress={() => router.push("/quiz/zoom")}
+            onPress={() => router.push("/quiz/character")}
             className="min-w-[47%] flex-1"
           >
             <View className="h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500/20">
-              <ImageIcon size={20} color="#34d399" />
+              <Users size={20} color="#34d399" />
             </View>
             <Text className="mt-3 text-base font-bold text-white">
-              Zoom / Pixel
+              Personnages
             </Text>
             <Text className="mt-1 text-xs text-slate-400">
-              Reconnais l’œuvre avant le dévoilement total
+              Devine le nom du personnage à son portrait
             </Text>
           </BentoCard>
 

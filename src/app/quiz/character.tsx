@@ -1,18 +1,19 @@
 import { usePopularAnimes } from "@/features/anime/hooks/usePopularAnimes";
 import { QuizResultView } from "@/features/quiz/components/QuizResultView";
 import { TimerBar } from "@/features/quiz/components/TimerBar";
-import { ZoomImageCard } from "@/features/quiz/components/ZoomImageCard";
 import { useQuizSession } from "@/features/quiz/hooks/useQuizSession";
 import { useRouter } from "expo-router";
 import {
   ArrowRight,
   CheckCircle2,
   Flame,
+  Tv,
   X,
   XCircle,
 } from "lucide-react-native";
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   Text,
@@ -20,7 +21,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-export default function ZoomQuizScreen() {
+export default function CharacterQuizScreen() {
   const router = useRouter();
   const { data: animes, isLoading, isError, refetch } = usePopularAnimes();
   const {
@@ -37,14 +38,14 @@ export default function ZoomQuizScreen() {
     selectAnswer,
     nextQuestion,
     restartQuiz,
-  } = useQuizSession(animes, "zoom");
+  } = useQuizSession(animes, "character");
 
   if (isLoading || (animes && !currentQuestion && status !== "finished")) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-slate-950">
         <ActivityIndicator size="large" color="#34d399" />
         <Text className="mt-3 text-sm text-slate-400">
-          Préparation du défi Zoom...
+          Chargement des personnages...
         </Text>
       </SafeAreaView>
     );
@@ -54,7 +55,7 @@ export default function ZoomQuizScreen() {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-slate-950 px-6">
         <Text className="text-center text-base font-semibold text-rose-400">
-          Impossible de charger les images depuis AniList.
+          Impossible de charger les personnages depuis AniList.
         </Text>
         <Pressable
           onPress={() => refetch()}
@@ -100,7 +101,7 @@ export default function ZoomQuizScreen() {
           </Pressable>
 
           <Text className="text-sm font-bold text-slate-300">
-            Zoom {currentIndex + 1} / {totalQuestions}
+            Personnage {currentIndex + 1} / {totalQuestions}
           </Text>
 
           <View className="flex-row items-center gap-2">
@@ -125,18 +126,32 @@ export default function ZoomQuizScreen() {
           <TimerBar timeLeft={timeLeft} />
         </View>
 
-        {/* Carte Zoom */}
+        {/* Carte Portrait */}
         <View className="mt-3 items-center rounded-3xl border border-slate-800 bg-slate-900 p-4">
-          <ZoomImageCard
-            questionId={currentQuestion.id}
-            imageUrl={currentQuestion.imageUrl}
-            timeLeft={timeLeft}
-            isRevealed={status === "answered"}
+          <View className="rounded-full bg-emerald-500/15 px-3 py-1">
+            <Text className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+              Portrait Mystère
+            </Text>
+          </View>
+
+          <Image
+            source={{ uri: currentQuestion.imageUrl }}
+            className="mt-3 h-48 w-40 rounded-2xl border border-slate-700 bg-slate-800"
+            resizeMode="cover"
           />
 
           <Text className="mt-3 text-center text-base font-bold text-white">
             {currentQuestion.prompt}
           </Text>
+
+          {status === "answered" && (
+            <View className="mt-2 flex-row items-center gap-1.5 rounded-xl bg-slate-950 px-3 py-1.5">
+              <Tv size={13} color="#94a3b8" />
+              <Text className="text-xs font-medium text-slate-300" numberOfLines={1}>
+                Anime : {currentQuestion.animeTitle}
+              </Text>
+            </View>
+          )}
         </View>
 
         {/* Propositions */}
@@ -188,7 +203,7 @@ export default function ZoomQuizScreen() {
         </View>
       </ScrollView>
 
-      {/* Bouton fixe en bas : toujours visible sans scroller */}
+      {/* Bouton fixe en bas */}
       {status === "answered" && (
         <View className="w-full max-w-2xl self-center border-t border-slate-800/80 bg-slate-950 px-5 pb-3 pt-3">
           <Pressable
@@ -198,7 +213,7 @@ export default function ZoomQuizScreen() {
             <Text className="text-base font-bold text-white">
               {currentIndex + 1 >= totalQuestions
                 ? "Voir les résultats"
-                : "Image suivante"}
+                : "Personnage suivant"}
             </Text>
             <ArrowRight size={18} color="#ffffff" />
           </Pressable>

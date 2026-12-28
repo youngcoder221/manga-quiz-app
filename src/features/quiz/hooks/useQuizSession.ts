@@ -6,8 +6,8 @@ import {
 import { triggerErrorHaptic, triggerSuccessHaptic } from "@/lib/haptics";
 import { useCallback, useEffect, useState } from "react";
 import {
+  generateCharacterQuiz,
   generateClassicQuiz,
-  generateZoomQuiz,
 } from "../services/quizGenerator.service";
 import type { QuizQuestion } from "../types/quiz.types";
 
@@ -15,7 +15,7 @@ export const QUESTION_DURATION_SECONDS = 15;
 const TOTAL_QUESTIONS = 10;
 
 export type QuizStatus = "playing" | "answered" | "finished";
-export type QuizMode = "classic" | "zoom";
+export type QuizMode = "classic" | "character";
 
 function createEmptyBreakdown(): CategoryStats {
   return {
@@ -50,8 +50,8 @@ export function useQuizSession(
   useEffect(() => {
     if (animes && animes.length > 0 && questions.length === 0) {
       const generated =
-        mode === "zoom"
-          ? generateZoomQuiz(animes, TOTAL_QUESTIONS)
+        mode === "character"
+          ? generateCharacterQuiz(animes, TOTAL_QUESTIONS)
           : generateClassicQuiz(animes, TOTAL_QUESTIONS);
       setQuestions(generated);
     }
@@ -151,8 +151,8 @@ export function useQuizSession(
   const restartQuiz = useCallback(() => {
     if (!animes || animes.length === 0) return;
     const generated =
-      mode === "zoom"
-        ? generateZoomQuiz(animes, TOTAL_QUESTIONS)
+      mode === "character"
+        ? generateCharacterQuiz(animes, TOTAL_QUESTIONS)
         : generateClassicQuiz(animes, TOTAL_QUESTIONS);
     setQuestions(generated);
     setCurrentIndex(0);
