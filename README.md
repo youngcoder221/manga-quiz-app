@@ -1,56 +1,63 @@
-# Welcome to your Expo app 👋
+# 🎌 Manga Quiz App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+![CI](https://github.com/youngcoder221/manga-quiz-app/actions/workflows/ci.yml/badge.svg)
 
-## Get started
+Application universelle (**iOS, Android & Web**) de quiz et de culture Manga/Anime, développée avec **Expo (SDK 58)**, **TypeScript**, **NativeWind** et **Supabase**.
 
-1. Install dependencies
+🌐 **Démo Web en direct :** [manga-quiz-app-five.vercel.app](https://manga-quiz-app-five.vercel.app)
 
+---
+
+## ✨ Fonctionnalités
+
+* **Défi du Jour (façon Mangadle) :** 1 personnage mystère par jour déterminé de façon déterministe par la date, portrait flouté progressif, indices par paliers et autocomplétion (par nom ou anime).
+* **Quiz Classique :** 10 questions générées dynamiquement depuis l’API GraphQL d’AniList (Studios, Années, Personnages, Affiches) avec chronomètre 15s, combos et retours haptiques.
+* **Devinette Personnages :** Reconnaissance de portraits avec révélation de l’œuvre.
+* **Duel 1v1 en temps réel :** Salles privées via code à 5 caractères propulsées par **Supabase Realtime** (Broadcast & Presence), scores en direct et système de **Revanche** (*Handshake*).
+* **Culture & Wiki :** Catalogue des animes populaires avec recherche instantanée par titre ou genre.
+* **Profil & Classement Mondial :** Progression XP/Niveaux, statistiques par thème, authentification Cloud Supabase et Top 50 mondial.
+
+---
+
+## 🛠️ Stack Technique & Architecture
+
+* **Frontend Universel :** Expo SDK 58, Expo Router, React Native, TypeScript (`strict`), NativeWind (Tailwind CSS), Lucide Icons.
+* **État & Données :** Zustand (persistance `AsyncStorage` + synchro Cloud), TanStack Query, Zod (validation runtime des schémas AniList).
+* **Backend & Temps Réel :** Supabase (PostgreSQL, Row Level Security, Auth, Realtime WebSockets).
+* **Qualité & CI/CD :** Tests unitaires Jest (`jest-expo`), Typecheck strict (`tsc --noEmit`), GitHub Actions CI, déploiement Web continu sur Vercel et build Android APK via EAS.
+
+```text
+src/
+├── app/            # Routes Expo Router (Mobile + Web)
+├── components/ui/  # Composants UI réutilisables (BentoCard...)
+├── features/       # Architecture modulaire par domaine (anime, auth, duel, leaderboard, player, quiz)
+└── lib/            # Clients partagés (Supabase SSR-safe, QueryClient, Haptics)
+```
+
+---
+
+## 🚀 Lancer le projet en local
+
+1. **Cloner et installer :**
    ```bash
+   git clone https://github.com/youngcoder221/manga-quiz-app.git
+   cd manga-quiz-app
    npm install
    ```
 
-2. Start the app
+2. **Configurer l’environnement :**
+   Copie `.env.example` vers `.env` et renseigne tes clés Supabase :
+   ```bash
+   cp .env.example .env
+   ```
 
+3. **Démarrer l'application :**
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+4. **Vérifications qualité :**
+   ```bash
+   npm run typecheck
+   npm test
+   ```
