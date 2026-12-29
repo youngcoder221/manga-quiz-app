@@ -137,12 +137,16 @@ export default function PlayHomeScreen() {
             </Text>
           </BentoCard>
 
-          <BentoCard
-            onPress={() => console.log("Blind Test")}
-            className="min-w-[47%] flex-1"
-          >
-            <View className="h-10 w-10 items-center justify-center rounded-2xl bg-amber-500/20">
-              <Music size={20} color="#fbbf24" />
+          <BentoCard className="min-w-[47%] flex-1 opacity-75">
+            <View className="flex-row items-center justify-between">
+              <View className="h-10 w-10 items-center justify-center rounded-2xl bg-amber-500/20">
+                <Music size={20} color="#fbbf24" />
+              </View>
+              <View className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5">
+                <Text className="text-[10px] font-bold uppercase text-amber-400">
+                  Bientôt
+                </Text>
+              </View>
             </View>
             <Text className="mt-3 text-base font-bold text-white">
               Blind Test
