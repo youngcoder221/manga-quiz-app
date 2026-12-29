@@ -153,7 +153,7 @@ export default function PlayHomeScreen() {
           </BentoCard>
 
           <BentoCard
-            onPress={() => console.log("Duel 1v1")}
+            onPress={() => router.push("/quiz/duel")}
             className="min-w-[47%] flex-1"
           >
             <View className="h-10 w-10 items-center justify-center rounded-2xl bg-rose-500/20">
